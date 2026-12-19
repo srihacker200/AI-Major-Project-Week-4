@@ -55,3 +55,7 @@ This writes `assignment4_evaluation.csv` and
 6. Generate a document summary.
 7. Generate five practice questions.
 8. Open the CSV and summarize the 20-question evaluation results.
+
+## Demonstration video
+
+[Watch the 2-3 minute demo](demo/AI_Study_Knowledge_Assistant_Demo.webm)

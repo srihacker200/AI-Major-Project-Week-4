@@ -112,7 +112,8 @@ with gr.Blocks(title="AI Study & Knowledge Assistant") as demo:
                         f"**Sources**\n{format_sources(passages)}"
                     )
                 history = history + [
-                    (question_text, response),
+                    {"role": "user", "content": question_text},
+                    {"role": "assistant", "content": response},
                 ]
                 return history, ""
 
