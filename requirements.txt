@@ -1,0 +1,6 @@
+gradio
+pypdf
+scikit-learn
+pandas
+reportlab
+tabulate
