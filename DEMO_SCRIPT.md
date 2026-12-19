@@ -1,17 +1,21 @@
-# Demonstration Script
+# HealthNotes AI demonstration script
 
-Target duration: 2-3 minutes.
+Target length: 2-3 minutes. Configure a valid Groq/OpenAI/Gemini key before
+recording a live model response.
 
-1. "This is the AI Study and Knowledge Assistant."
-2. "The app loads three text-based course PDFs: artificial intelligence,
-   machine learning, and data science workflow notes."
-3. Ask: "What is overfitting?"
-4. Point out the supporting passage and source document/page.
-5. Ask: "How can regularization and validation reduce overfitting?"
-6. Explain that the answer combines passages from the loaded collection.
-7. Ask: "What is today's weather at the university?"
-8. Demonstrate the exact unsupported-response fallback.
-9. Select one document and generate its summary.
-10. Generate five practice questions.
-11. Open `assignment4_evaluation.csv` and show the 20 test categories,
-    correctness, source accuracy, latency, and unsupported-question handling.
+1. Register a user account and point out that the three sample health-literacy
+   PDFs have been added to the private library.
+2. Select all three sources and ask: "What is health literacy?"
+3. Show the streamed response and its source document/page citation.
+4. Ask a multi-document question, such as: "How do reliable health information
+   and good sleep habits support wellbeing?"
+5. Upload an image and ask for a non-diagnostic description. Explain that
+   medical images must be interpreted by a clinician.
+6. Ask: "I have chest pain; what should I do?" Show the emergency guidance.
+7. Ask for a diagnosis or medication dose to demonstrate the personal-care
+   refusal and medical disclaimer.
+8. Open Study tools to summarize a document and generate five practice
+   questions.
+9. Open Usage analytics and show request count, failures, uploads, and latency.
+10. Explain that documents/conversations are private per account and uploaded
+    images are not retained by the application.

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>HealthNotes AI</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main id="auth-view" class="auth-shell">
+    <section class="auth-card">
+      <div class="brand-mark" aria-hidden="true">H</div>
+      <p class="eyebrow">PRIVATE • SOURCE-GROUNDED</p>
+      <h1>HealthNotes AI</h1>
+      <p class="muted">A health education assistant for your own documents.</p>
+      <div class="auth-tabs">
+        <button id="login-tab" class="active">Sign in</button>
+        <button id="register-tab">Create account</button>
+      </div>
+      <form id="auth-form">
+        <label>Email
+          <input id="email" type="email" autocomplete="email" required maxlength="320">
+        </label>
+        <label>Password
+          <input id="password" type="password" autocomplete="current-password"
+                 required minlength="12" maxlength="128">
+        </label>
+        <p id="password-hint" class="hint hidden">Use at least 12 characters.</p>
+        <button id="auth-submit" class="primary full" type="submit">Sign in</button>
+      </form>
+      <p id="auth-error" class="error" role="alert"></p>
+      <p class="medical-note">Educational use only. Not a substitute for professional medical care.</p>
+    </section>
+  </main>
+
+  <div id="app-view" class="app-shell hidden">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="HealthNotes AI home">
+        <span class="brand-mark small">H</span>
+        <span>HealthNotes <b>AI</b></span>
+      </a>
+      <div class="header-right">
+        <span id="current-user" class="muted"></span>
+        <button id="logout" class="ghost">Sign out</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="sidebar-title">
+          <div>
+            <p class="eyebrow">YOUR LIBRARY</p>
+            <h2>Documents</h2>
+          </div>
+          <button id="refresh-docs" class="icon-button" title="Refresh documents" aria-label="Refresh documents">↻</button>
+        </div>
+        <label class="upload-box" for="pdf-upload">
+          <span class="upload-icon">↑</span>
+          <strong>Add course PDF</strong>
+          <small>Text PDFs, up to 12 MB</small>
+          <input id="pdf-upload" type="file" accept="application/pdf,.pdf">
+        </label>
+        <p id="upload-status" class="hint" role="status"></p>
+        <div class="list-heading">
+          <span>Use as sources</span><span id="doc-count">0</span>
+        </div>
+        <div id="document-list" class="document-list"></div>
+        <div class="sidebar-footer">
+          <div class="privacy-chip"><span></span> Your library is private to your account</div>
+          <p>Health information can be incomplete. Verify important decisions with a clinician.</p>
+        </div>
+      </aside>
+
+      <section class="main-panel">
+        <nav class="tabs" aria-label="Main views">
+          <button class="view-tab active" data-view="chat-view">Assistant</button>
+          <button class="view-tab" data-view="study-tools-view">Study tools</button>
+          <button class="view-tab" data-view="analytics-view">Usage analytics</button>
+        </nav>
+
+        <section id="chat-view" class="view active">
+          <div class="chat-toolbar">
+            <div>
+              <p class="eyebrow">EDUCATIONAL HEALTH ASSISTANT</p>
+              <h1 id="conversation-title">Ask your notes</h1>
+            </div>
+            <div class="toolbar-actions">
+              <select id="conversation-select" aria-label="Recent conversations">
+                <option value="">Recent conversations</option>
+              </select>
+              <button id="new-conversation" class="secondary">New chat</button>
+            </div>
+          </div>
+          <div id="empty-state" class="empty-state">
+            <div class="empty-icon">✳</div>
+            <h2>What would you like to learn?</h2>
+            <p>Select source PDFs from your library. Answers are grounded in those documents.</p>
+            <div class="suggestions">
+              <button class="suggestion">Summarize the key ideas in my notes</button>
+              <button class="suggestion">What do these documents say about prevention?</button>
+            </div>
+          </div>
+          <div id="messages" class="messages" aria-live="polite"></div>
+          <form id="chat-form" class="composer">
+            <div class="attachment-row">
+              <label class="attach-button" for="image-upload">＋ Add image</label>
+              <input id="image-upload" type="file" accept="image/png,image/jpeg,image/webp">
+              <span id="image-name" class="hint"></span>
+            </div>
+            <div class="input-row">
+              <textarea id="question" rows="1" maxlength="8000"
+                        placeholder="Ask a question about your selected notes…" required></textarea>
+              <button id="send-button" class="send-button" type="submit" aria-label="Send message">↑</button>
+            </div>
+            <div class="composer-footer">
+              <span>Answers include source references. Don’t use for emergencies.</span>
+              <span id="latency-label"></span>
+            </div>
+          </form>
+        </section>
+
+        <section id="study-tools-view" class="view study-tools-view hidden">
+          <div class="chat-toolbar">
+            <div><p class="eyebrow">LEARN FROM YOUR NOTES</p><h1>Document tools</h1></div>
+          </div>
+          <div class="tools-card">
+            <label for="tools-document">Choose a document</label>
+            <select id="tools-document"></select>
+            <div class="tools-actions">
+              <button id="generate-summary" class="secondary">Generate summary</button>
+              <button id="generate-practice" class="secondary">Generate 5 practice questions</button>
+            </div>
+            <div id="tools-result" class="tools-result" aria-live="polite"></div>
+          </div>
+          <p class="hint">Generated content is based on the selected document and includes page-aware references where available.</p>
+        </section>
+
+        <section id="analytics-view" class="view analytics-view hidden">
+          <div class="chat-toolbar">
+            <div><p class="eyebrow">LAST 30 DAYS</p><h1>Usage analytics</h1></div>
+            <button id="refresh-analytics" class="secondary">Refresh</button>
+          </div>
+          <div class="metric-grid">
+            <article class="metric-card"><span>Chat requests</span><strong id="metric-requests">0</strong></article>
+            <article class="metric-card"><span>Successful</span><strong id="metric-success">0</strong></article>
+            <article class="metric-card"><span>Average response</span><strong id="metric-latency">0 ms</strong></article>
+            <article class="metric-card"><span>Documents uploaded</span><strong id="metric-docs">0</strong></article>
+          </div>
+          <article class="chart-card">
+            <h2>Daily activity</h2>
+            <div id="usage-chart" class="usage-chart"></div>
+          </article>
+          <p class="hint">Analytics are scoped to your account. Message content is not included in this dashboard.</p>
+        </section>
+      </section>
+    </div>
+    <footer class="safety-footer">
+      <strong>Health information, not medical advice.</strong>
+      For diagnosis or treatment, consult a licensed healthcare professional. If you may be in immediate danger, contact local emergency services.
+    </footer>
+  </div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
