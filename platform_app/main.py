@@ -1,6 +1,5 @@
 import json
 import logging
-import shutil
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -14,7 +13,6 @@ from sqlalchemy.orm import Session
 
 from .config import (
     COOKIE_SECURE,
-    DATA_DIR,
     LLM_PROVIDER,
     MAX_DOCS_PER_USER,
     MAX_DOCUMENT_CHARS,
@@ -51,7 +49,7 @@ app = FastAPI(
 )
 app.mount("/static", StaticFiles(directory=ROOT_DIR / "platform_app" / "static"), name="static")
 
-MAX_IMAGE_BYTES = 8 * 1024 * 1024
+MAX_IMAGE_BYTES = 4 * 1024 * 1024
 SAMPLE_DIR = ROOT_DIR / "medical_documents"
 
 
@@ -107,15 +105,12 @@ def seed_sample_documents(user, db):
         if not pieces:
             continue
         document_id = str(uuid.uuid4())
-        storage_path = DATA_DIR / "uploads" / f"{document_id}.pdf"
-        storage_path.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(sample_path, storage_path)
         document = Document(
             id=document_id,
             user_id=user.id,
             name=sample_path.name,
             content_type="application/pdf",
-            storage_path=str(storage_path),
+            storage_path="",
         )
         db.add(document)
         db.flush()
@@ -304,16 +299,13 @@ async def upload_document(
 
     document_id = str(uuid.uuid4())
     safe_name = Path(file.filename or "document.pdf").name[:255]
-    storage_path = DATA_DIR / "uploads" / f"{document_id}.pdf"
-    storage_path.parent.mkdir(parents=True, exist_ok=True)
-    storage_path.write_bytes(content)
 
     document = Document(
         id=document_id,
         user_id=user.id,
         name=safe_name,
         content_type="application/pdf",
-        storage_path=str(storage_path),
+        storage_path="",
     )
     db.add(document)
     db.flush()
@@ -357,7 +349,8 @@ def delete_document(
     )
     if not document:
         raise HTTPException(status_code=404, detail="Document not found.")
-    Path(document.storage_path).unlink(missing_ok=True)
+    if document.storage_path:
+        Path(document.storage_path).unlink(missing_ok=True)
     db.delete(document)
     db.commit()
     return {"ok": True}
@@ -492,7 +485,7 @@ async def chat_stream(
     if image and image.filename:
         image_bytes = await image.read(MAX_IMAGE_BYTES + 1)
         if len(image_bytes) > MAX_IMAGE_BYTES:
-            raise HTTPException(status_code=413, detail="Image exceeds the 8 MB limit.")
+            raise HTTPException(status_code=413, detail="Image exceeds the 4 MB limit.")
         image_type = _validated_image_type(image, image_bytes)
         if not image_type:
             raise HTTPException(

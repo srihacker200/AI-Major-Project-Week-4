@@ -18,11 +18,14 @@ Groq, OpenAI, and Gemini through server-side environment configuration.
 - Document summary and five practice questions
 - Per-user usage dashboard: request counts, failures, upload count, latency
 - Upload size/type validation, security headers, error handling, health check
-- Docker/Railway deployment configuration
+- Vercel serverless deployment configuration
 
 Three short text-based medical education PDFs are included and added to new
 accounts automatically. They are illustrative educational samples, not clinical
 guidelines.
+
+The LLM provider is configurable; Groq is the default and its configured model
+supports image input. Provider model names, quotas, and pricing can change.
 
 ## Local setup
 
@@ -70,27 +73,34 @@ Open `http://localhost:8000`, create an account with a password of at least
 an LLM until a provider key is configured. Emergency and unsupported-question
 fallbacks work without an LLM key.
 
-## Cloud deployment on Railway
+## Deploy on Vercel
 
-The repo includes `Dockerfile` and `railway.toml`; a deployment has **not**
-been created automatically. In Railway:
+The repo includes `api/index.py` and `vercel.json`; a live Vercel deployment
+has **not** been created automatically. Connect this GitHub repository to
+Vercel, then configure:
 
-1. Create a project from this GitHub repository and deploy from the Dockerfile.
-2. Add a PostgreSQL service and set `DATABASE_URL` to its Railway reference.
-3. Add a persistent volume mounted at `/data`.
-4. Set `DATA_DIR=/data`, `ENVIRONMENT=production`, and a random `SECRET_KEY`
-   (at least 32 characters).
-5. Set `LLM_PROVIDER`, `LLM_API_KEY`, and `LLM_MODEL` as Railway variables.
-6. Deploy and verify `/healthz`.
+1. Use a PostgreSQL service (for example, Neon or Supabase) and set
+   `DATABASE_URL` to its connection string.
+2. Set `ENVIRONMENT=production`.
+3. Set `SECRET_KEY` to a cryptographically random value of at least 32
+   characters.
+4. Set `LLM_PROVIDER=groq`, `LLM_API_KEY`, and
+   `LLM_MODEL=meta-llama/llama-4-scout-17b-16e-instruct`. Use a model available
+   to your Groq account; choose a vision-capable model for image questions.
+5. Deploy and verify the deployment's `/healthz` endpoint.
 
-The service uses Railway's injected `PORT`. For another host, build the
-Dockerfile and provide equivalent environment variables, persistent storage,
-and PostgreSQL.
+Vercel uses the Python function at `api/index.py` and rewrites app routes to it.
+The deployment uses a 60-second function limit, subject to your Vercel plan.
+PDF uploads are limited to 4 MB to fit serverless request limits. Vercel and
+provider credentials must be configured in their dashboards; do not commit
+secrets. This repository provides deployment configuration, but you must create
+the Vercel project and set up its database/provider environment variables.
 
 ## Data and privacy
 
-Uploaded PDFs are stored on the configured persistent filesystem. Conversation
-text and citations are stored in the configured database to provide memory.
+Uploaded PDFs are parsed for text and page-aware chunks; the original upload is
+not retained by the application. Conversation text and citations are stored in
+the configured database to provide memory.
 Uploaded chat images are sent to the configured model provider for inference
 and are not stored by this application. Usage analytics store counts, latency,
 success status, and character counts—not prompt text. Never upload identifiable
